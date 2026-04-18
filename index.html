@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Probability Quiz</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+    .wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 760px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .small {
+      font-size: 14px;
+      color: #666;
+    }
+    .hidden { display: none !important; }
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .menu-btn {
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      font-weight: 700;
+      background: #fff;
+    }
+    .panel {
+      border: 1px solid #e4e4e4;
+      border-radius: 14px;
+      padding: 16px;
+      background: #fafafa;
+    }
+    .dice-row {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0 18px;
+      flex-wrap: wrap;
+    }
+    .die-wrap {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+    }
+    .die {
+      width: 52px;
+      height: 52px;
+      border: 2px solid #222;
+      border-radius: 10px;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      margin-bottom: 4px;
+    }
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #222;
+      align-self: center;
+      justify-self: center;
+      opacity: 0;
+    }
+    .pip.show { opacity: 1; }
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      border: 1px solid #ccc;
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #222;
+      color: #fff;
+      border-color: #222;
+    }
+    button.correct {
+      background: #dff7e5;
+      border-color: #2e8b57;
+    }
+    button.wrong {
+      background: #fde3e3;
+      border-color: #c0392b;
+    }
+    button.secondary {
+      background: #f7f7f7;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    .feedback {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.good {
+      background: #dff7e5;
+      color: #1f6f43;
+    }
+    .feedback.bad {
+      background: #fde3e3;
+      color: #9f2f24;
+    }
+    ul {
+      padding-left: 18px;
+      margin-bottom: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e8e8e8;
+      vertical-align: top;
+    }
+    th {
+      font-size: 13px;
+      color: #666;
+    }
+    input {
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+    .inline-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .metric {
+      border: 1px solid #e4e4e4;
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+    }
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      margin-top: 6px;
+    }
+    .caption {
+      font-size: 13px;
+      color: #666;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #efefef;
+      color: #444;
+      font-size: 12px;
+    }
+    .muted-list {
+      margin: 0;
+      padding-left: 18px;
+      color: #555;
+    }
+    .samples-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .risk-table th,
+    .risk-table td {
+      font-size: 14px;
+    }
+    .risk-table input {
+      min-width: 72px;
+    }
+    @media (max-width: 720px) {
+      .card {
+        padding: 16px;
+      }
+      .menu-grid,
+      .inline-fields,
+      .metric-grid,
+      .samples-grid {
+        grid-template-columns: 1fr;
+      }
+      .menu-grid {
+        gap: 10px;
+      }
+      .menu-btn {
+        min-height: 110px;
+        font-size: 44px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div id="homeScreen">
+        <h1 style="text-align:center; margin-bottom: 16px;">Agile.AI Labs Paweł Lewiński</h1>
+        <div class="menu-grid">
+          <button class="menu-btn" data-open="quiz1">
+            1
+          </button>
+          <button class="menu-btn" data-open="forecast2">
+            2
+          </button>
+          <button class="menu-btn" data-open="forecast3">
+            3
+          </button>
+        </div>
+      </div>
+
+      <div id="quizFlow" class="hidden">
+        <div id="quizScreen">
+          <p class="small" id="counter"></p>
+          <div class="dice-row" id="diceBox"></div>
+          <h2 id="question"></h2>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="actions">
+            <button class="primary" id="nextBtn" disabled>Dalej</button>
+          </div>
+        </div>
+
+        <div id="summaryScreen" class="hidden">
+          <h2>Podsumowanie</h2>
+          <p id="scoreText"></p>
+          <ul id="summaryList"></ul>
+          <div class="actions">
+            <button class="secondary" id="restartBtn">Jeszcze raz</button>
+            <button class="primary" id="finishQuizBtn">Zakończ</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="forecastFlow" class="hidden stack">
+        <div id="forecastInputScreen" class="stack">
+          <div>
+            <p class="small">Exercise 2</p>
+            <h2>Enter Features or Epics Here</h2>
+            <p class="small">Enter the story count for selected epics.</p>
+          </div>
+
+          <div class="panel">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 110px;">Epic ID</th>
+                  <th>Nazwa</th>
+                  <th style="width: 170px;">Estimate</th>
+                </tr>
+              </thead>
+              <tbody id="forecastRows"></tbody>
+            </table>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="goToForecastBtn">Next</button>
+          </div>
+        </div>
+
+        <div id="forecastResultScreen" class="hidden stack">
+          <div>
+            <p class="small">Exercise 2</p>
+            <h2>Forecast Story Count or Points</h2>
+            <p class="small">Set the total number of features or epics and the split guess range, then click Calculate.</p>
+          </div>
+
+          <div class="panel stack">
+            <label>
+              <span class="small">Total features</span>
+              <input id="totalFeaturesInput" type="number" min="1" step="1" inputmode="numeric">
+            </label>
+            <p class="small">Enter the total number of features or epics you wish to forecast. The patterns exhibited by the story count breakdown of the samples fetures and epics</p>
+            <p class="small">Work often splits into smaller pieces when started by the team. Also, new work gets discovered through defets and learning. Account for that here.</p>
+            <div class="inline-fields">
+              <label>
+                <span class="small">Low split guess</span>
+                <input id="lowSplitInput" type="number" min="1" step="0.1" value="1" inputmode="decimal">
+              </label>
+              <label>
+                <span class="small">High split guess</span>
+                <input id="highSplitInput" type="number" min="1" step="0.1" value="1" inputmode="decimal">
+              </label>
+            </div>
+            <div class="actions">
+              <button class="secondary" id="backToForecastInputBtn">Back</button>
+              <button class="primary" id="runForecastBtn">Calculate</button>
+            </div>
+          </div>
+
+          <div id="forecastResultsBox" class="hidden stack">
+            <h3>Total Story Count</h3>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="caption">50% likelihood</div>
+                <strong id="result50">0</strong>
+                <div class="caption">Coin toss odds</div>
+              </div>
+              <div class="metric">
+                <div class="caption">85% likelihood</div>
+                <strong id="result85">0</strong>
+                <div class="caption">Pretty sure to be equal or less</div>
+              </div>
+              <div class="metric">
+                <div class="caption">95% likelihood</div>
+                <strong id="result95">0</strong>
+                <div class="caption">Almost certain to be equal or less</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <p><span class="tag" id="sampleTag">Samples: 0</span></p>
+              <p id="forecastSummary" class="small"></p>
+            </div>
+
+            <div class="actions">
+              <button class="secondary" id="recalculateBtn">Recalculate</button>
+              <button class="primary" id="finishForecastBtn">Finish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="throughputFlow" class="hidden stack">
+        <div class="stack">
+          <div>
+            <p class="small">Exercise 3</p>
+            <h2>Throughput Forecast</h2>
+            <p class="small">Set the forecast inputs, then calculate the completion range.</p>
+          </div>
+
+          <div class="panel stack">
+            <label>
+              <span class="small">Start date</span>
+              <input id="tpStartDate" type="date">
+            </label>
+            <p class="small">How many stories are remaining to be completed?</p>
+            <div class="inline-fields">
+              <label>
+                <span class="small">Low guess</span>
+                <input id="tpStoryLow" type="number" min="0" step="1" inputmode="numeric" value="50">
+              </label>
+              <label>
+                <span class="small">High guess</span>
+                <input id="tpStoryHigh" type="number" min="0" step="1" inputmode="numeric" value="50">
+              </label>
+            </div>
+
+            <p class="small">Throughput. How many completed stories per week or sprint do you estimate low and high bounds?</p>
+            <div class="inline-fields">
+              <label>
+                <span class="small">Low guess</span>
+                <input id="tpThroughputLow" type="number" min="1" step="1" inputmode="numeric" value="3">
+              </label>
+              <label>
+                <span class="small">High guess</span>
+                <input id="tpThroughputHigh" type="number" min="1" step="1" inputmode="numeric" value="7">
+              </label>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="runThroughputBtn">Calculate</button>
+            </div>
+          </div>
+
+          <div id="throughputResultsBox" class="hidden stack">
+            <h3>Forecast Completion Date with use of Monte Carlo</h3>
+            <div class="metric-grid">
+              <div class="metric">
+                <div class="caption">50% likelihood</div>
+                <strong id="tpP50Weeks">0 weeks</strong>
+                <div class="caption" id="tpP50Date">-</div>
+              </div>
+              <div class="metric">
+                <div class="caption">85% likelihood</div>
+                <strong id="tpP85Weeks">0 weeks</strong>
+                <div class="caption" id="tpP85Date">-</div>
+              </div>
+              <div class="metric">
+                <div class="caption">95% likelihood</div>
+                <strong id="tpP95Weeks">0 weeks</strong>
+                <div class="caption" id="tpP95Date">-</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Likelihood</th>
+                    <th>Weeks</th>
+                    <th>Completion date</th>
+                  </tr>
+                </thead>
+                <tbody id="tpResultsTable"></tbody>
+              </table>
+            </div>
+
+            <div class="actions">
+              <button class="secondary" id="recalculateThroughputBtn">Recalculate</button>
+              <button class="primary" id="finishThroughputBtn">Finish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const patterns = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    const questions = [
+      {
+        text: "Q1. Ile różnych możliwych wartości ma standardowa sześciościenna kostka?",
+        options: ["4", "5", "6", "7"],
+        correct: "6",
+        dice: [1, 2, 3, 4, 5, 6]
+      },
+      {
+        text: "Q2. Ile wartości na sześciościennej kostce jest mniejszych niż 4?",
+        options: ["2", "3", "4", "5"],
+        correct: "3",
+        dice: [1, 2, 3]
+      },
+      {
+        text: "Q3. Jakie jest prawdopodobieństwo wyrzucenia wartości mniejszej niż 4 na standardowej sześciościennej kostce?",
+        options: ["1/6", "2/6", "3/6", "4/6"],
+        correct: "3/6",
+        dice: [1, 2, 3, 4, 5, 6]
+      },
+      {
+        text: "Q4. Jakie jest prawdopodobieństwo, że na standardowej sześciościennej kostce wyrzucimy CO NAJMNIEJ 2?",
+        options: ["4/6", "5/6", "6/6", "2/6"],
+        correct: "5/6",
+        dice: [2, 3, 4, 5, 6]
+      },
+      {
+        text: "Q5. Jakie jest prawdopodobieństwo wyrzucenia wartości mniejszej niż 5 na standardowej sześciościennej kostce?",
+        options: ["3/6", "4/6", "5/6", "2/6"],
+        correct: "4/6",
+        dice: [1, 2, 3, 4]
+      },
+      {
+        text: "Q6. Ile możliwych wyników można uzyskać, rzucając dwiema uczciwymi sześciościennymi kostkami?",
+        options: ["12", "24", "36", "42"],
+        correct: "36",
+        dice: [2, 5]
+      },
+      {
+        text: "Q7. Ile wartości (suma obu kości) jest mniejszych niż 6?",
+        options: ["6", "8", "10", "12"],
+        correct: "10",
+        dice: [1, 4]
+      },
+      {
+        text: "Q8. Jakie jest prawdopodobieństwo wyrzucenia kombinacji mniejszej niż 6?",
+        options: ["8/36", "10/36", "12/36", "6/36"],
+        correct: "10/36",
+        dice: [1, 3]
+      }
+    ];
+
+    const forecastSeedRows = [
+      { id: "1", name: "Choose payment card vendor type", estimate: "" },
+      { id: "2", name: "Validate card number for types", estimate: "" },
+      { id: "3", name: "Capture billing address information", estimate: "" },
+      { id: "4", name: "Add security information/logos", estimate: "" },
+      { id: "5", name: "Add chargeback fee disclosure wording", estimate: "" },
+      { id: "6", name: "Visa and MC Approval workflow", estimate: "" },
+      { id: "7", name: "Visa and MC Refund workflow", estimate: "" },
+      { id: "8", name: "AMEX Approval workflow", estimate: "" },
+      { id: "9", name: "AMEX Refund workflow", estimate: "" },
+      { id: "10", name: "AMEX additional fee warning", estimate: "" },
+      { id: "11", name: "Diners Club Approval workflow", estimate: "" },
+      { id: "12", name: "Diners Club Refund workflow", estimate: "" },
+      { id: "13", name: "Bitcoin Approval workflow", estimate: "" },
+      { id: "14", name: "Bitcoin Refund workflow", estimate: "" },
+      { id: "15", name: "PCI Compliance Audit", estimate: "" },
+      { id: "16", name: "PCI Compliance Resolution of Major Issues", estimate: "" },
+      { id: "17", name: "US Address fraud detection", estimate: "" },
+      { id: "18", name: "Other Country Address Fraud Detection", estimate: "" },
+      { id: "19", name: "Three-month before expiry reminder email", estimate: "" },
+      { id: "20", name: "Create support desk issue one-month prior", estimate: "" }
+    ];
+
+    const screens = {
+      home: document.getElementById("homeScreen"),
+      quiz: document.getElementById("quizFlow"),
+      forecast: document.getElementById("forecastFlow"),
+      forecastInput: document.getElementById("forecastInputScreen"),
+      forecastResult: document.getElementById("forecastResultScreen"),
+      throughput: document.getElementById("throughputFlow")
+    };
+
+    const counter = document.getElementById("counter");
+    const diceBox = document.getElementById("diceBox");
+    const question = document.getElementById("question");
+    const options = document.getElementById("options");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const quizScreen = document.getElementById("quizScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+    const scoreText = document.getElementById("scoreText");
+    const summaryList = document.getElementById("summaryList");
+    const restartBtn = document.getElementById("restartBtn");
+    const finishQuizBtn = document.getElementById("finishQuizBtn");
+
+    const forecastRows = document.getElementById("forecastRows");
+    const goToForecastBtn = document.getElementById("goToForecastBtn");
+    const backToForecastInputBtn = document.getElementById("backToForecastInputBtn");
+    const runForecastBtn = document.getElementById("runForecastBtn");
+    const recalculateBtn = document.getElementById("recalculateBtn");
+    const finishForecastBtn = document.getElementById("finishForecastBtn");
+    const totalFeaturesInput = document.getElementById("totalFeaturesInput");
+    const lowSplitInput = document.getElementById("lowSplitInput");
+    const highSplitInput = document.getElementById("highSplitInput");
+    const forecastResultsBox = document.getElementById("forecastResultsBox");
+    const result50 = document.getElementById("result50");
+    const result85 = document.getElementById("result85");
+    const result95 = document.getElementById("result95");
+    const sampleTag = document.getElementById("sampleTag");
+    const forecastSummary = document.getElementById("forecastSummary");
+
+    const tpStartDate = document.getElementById("tpStartDate");
+    const tpStoryLow = document.getElementById("tpStoryLow");
+    const tpStoryHigh = document.getElementById("tpStoryHigh");
+    const tpThroughputLow = document.getElementById("tpThroughputLow");
+    const tpThroughputHigh = document.getElementById("tpThroughputHigh");
+    const runThroughputBtn = document.getElementById("runThroughputBtn");
+    const throughputResultsBox = document.getElementById("throughputResultsBox");
+    const tpP50Weeks = document.getElementById("tpP50Weeks");
+    const tpP50Date = document.getElementById("tpP50Date");
+    const tpP85Weeks = document.getElementById("tpP85Weeks");
+    const tpP85Date = document.getElementById("tpP85Date");
+    const tpP95Weeks = document.getElementById("tpP95Weeks");
+    const tpP95Date = document.getElementById("tpP95Date");
+    const tpResultsTable = document.getElementById("tpResultsTable");
+    const recalculateThroughputBtn = document.getElementById("recalculateThroughputBtn");
+    const finishThroughputBtn = document.getElementById("finishThroughputBtn");
+
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    let results = [];
+
+    function showOnly(screenName) {
+      Object.values(screens).forEach((screen) => screen.classList.add("hidden"));
+      screens[screenName].classList.remove("hidden");
+    }
+
+    function backToHome() {
+      showOnly("home");
+    }
+
+    function makeDie(value) {
+      const wrap = document.createElement("div");
+      wrap.className = "die-wrap";
+
+      const die = document.createElement("div");
+      die.className = "die";
+
+      for (let i = 0; i < 9; i += 1) {
+        const pip = document.createElement("span");
+        pip.className = "pip";
+        if (patterns[value].includes(i)) pip.classList.add("show");
+        die.appendChild(pip);
+      }
+
+      const label = document.createElement("div");
+      label.textContent = value;
+      wrap.appendChild(die);
+      wrap.appendChild(label);
+      return wrap;
+    }
+
+    function resetQuiz() {
+      current = 0;
+      score = 0;
+      answered = false;
+      results = [];
+      summaryScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function openQuiz() {
+      showOnly("quiz");
+      resetQuiz();
+    }
+
+    function openThroughput() {
+      showOnly("throughput");
+      throughputResultsBox.classList.add("hidden");
+    }
+
+    function renderQuestion() {
+      const q = questions[current];
+      answered = false;
+      counter.textContent = `Pytanie ${current + 1} z ${questions.length}`;
+      question.textContent = q.text;
+      options.innerHTML = "";
+      diceBox.innerHTML = "";
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      nextBtn.disabled = true;
+      nextBtn.textContent = current === questions.length - 1 ? "Pokaż wynik" : "Dalej";
+
+      q.dice.forEach((value) => {
+        diceBox.appendChild(makeDie(value));
+      });
+
+      q.options.forEach((optionValue) => {
+        const btn = document.createElement("button");
+        btn.textContent = optionValue;
+        btn.addEventListener("click", () => checkAnswer(optionValue));
+        options.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[current];
+      const correct = selected === q.correct;
+      if (correct) score += 1;
+
+      results.push({
+        question: q.text,
+        selected,
+        correct: q.correct
+      });
+
+      [...options.querySelectorAll("button")].forEach((btn) => {
+        btn.disabled = true;
+        if (btn.textContent === q.correct) btn.classList.add("correct");
+        if (btn.textContent === selected && selected !== q.correct) btn.classList.add("wrong");
+      });
+
+      feedback.className = `feedback show ${correct ? "good" : "bad"}`;
+      feedback.textContent = correct ? "Prawidłowa odpowiedź." : `Nieprawidłowa odpowiedź. Prawidłowa odpowiedź to ${q.correct}.`;
+      nextBtn.disabled = false;
+    }
+
+    function showSummary() {
+      quizScreen.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+      scoreText.textContent = `Twój wynik: ${score} / ${questions.length} punktów.`;
+      summaryList.innerHTML = "";
+
+      results.forEach((item) => {
+        const li = document.createElement("li");
+        li.textContent = `${item.question} Twoja odpowiedź: ${item.selected}. Poprawna: ${item.correct}.`;
+        summaryList.appendChild(li);
+      });
+    }
+
+    function renderForecastRows(rows) {
+      forecastRows.innerHTML = "";
+
+      rows.forEach((row, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.id}</td>
+          <td>${row.name}</td>
+          <td><input data-field="estimate" data-index="${index}" type="number" min="0" step="1" inputmode="numeric" value="${row.estimate}"></td>
+        `;
+        forecastRows.appendChild(tr);
+      });
+
+      totalFeaturesInput.value = String(rows.length);
+    }
+
+    function getForecastRows() {
+      const rowCount = forecastRows.querySelectorAll("tr").length;
+      const rows = [];
+
+      for (let index = 0; index < rowCount; index += 1) {
+        const estimateValue = forecastRows.querySelector(`[data-field="estimate"][data-index="${index}"]`).value.trim();
+        if (!estimateValue) continue;
+        const estimate = Number(estimateValue);
+        if (!Number.isFinite(estimate) || estimate < 0) return null;
+
+        rows.push({
+          id: forecastSeedRows[index].id,
+          name: forecastSeedRows[index].name,
+          estimate
+        });
+      }
+
+      return rows;
+    }
+
+    function buildEstimateProbabilities(estimates) {
+      const counts = new Map();
+
+      estimates.forEach((estimate) => {
+        counts.set(estimate, (counts.get(estimate) || 0) + 1);
+      });
+
+      return [...counts.entries()].map(([value, count]) => ({
+        value,
+        probability: count / estimates.length
+      }));
+    }
+
+    function buildSumDistribution(estimates, totalFeatures) {
+      const estimateProbabilities = buildEstimateProbabilities(estimates);
+      let distribution = new Map([[0, 1]]);
+
+      for (let index = 0; index < totalFeatures; index += 1) {
+        const nextDistribution = new Map();
+
+        distribution.forEach((sumProbability, currentSum) => {
+          estimateProbabilities.forEach(({ value, probability }) => {
+            const nextSum = currentSum + value;
+            nextDistribution.set(
+              nextSum,
+              (nextDistribution.get(nextSum) || 0) + (sumProbability * probability)
+            );
+          });
+        });
+
+        distribution = nextDistribution;
+      }
+
+      return [...distribution.entries()]
+        .map(([sum, probability]) => ({ sum, probability }))
+        .sort((left, right) => left.sum - right.sum);
+    }
+
+    function cdfForTotal(totalValue, sumDistribution, lowSplit, highSplit) {
+      if (lowSplit === highSplit) {
+        let cumulative = 0;
+
+        sumDistribution.forEach(({ sum, probability }) => {
+          if (Math.ceil(sum * lowSplit) <= totalValue) cumulative += probability;
+        });
+
+        return cumulative;
+      }
+
+      let cumulative = 0;
+      const splitRange = highSplit - lowSplit;
+
+      sumDistribution.forEach(({ sum, probability }) => {
+        if (sum === 0) {
+          cumulative += probability;
+          return;
+        }
+
+        const threshold = totalValue / sum;
+        if (threshold <= lowSplit) return;
+        if (threshold >= highSplit) {
+          cumulative += probability;
+          return;
+        }
+
+        cumulative += probability * ((threshold - lowSplit) / splitRange);
+      });
+
+      return cumulative;
+    }
+
+    function exactPercentile(targetProbability, sumDistribution, lowSplit, highSplit) {
+      const maxSum = sumDistribution[sumDistribution.length - 1].sum;
+      const maxTotal = Math.ceil(maxSum * highSplit);
+
+      for (let totalValue = 0; totalValue <= maxTotal; totalValue += 1) {
+        if (cdfForTotal(totalValue, sumDistribution, lowSplit, highSplit) >= targetProbability) {
+          return totalValue;
+        }
+      }
+
+      return maxTotal;
+    }
+
+    function runForecastCalculation() {
+      const rows = getForecastRows();
+      if (!rows || !rows.length) {
+        alert("Uzupełnij co najmniej jeden poprawny wiersz z estymatą.");
+        return;
+      }
+
+      const totalFeatures = Number(totalFeaturesInput.value);
+      const lowSplit = Number(lowSplitInput.value);
+      const highSplit = Number(highSplitInput.value);
+
+      if (!Number.isInteger(totalFeatures) || totalFeatures < 1) {
+        alert("Total features must be an integer greater than zero.");
+        return;
+      }
+      if (!Number.isFinite(lowSplit) || !Number.isFinite(highSplit) || lowSplit < 1 || highSplit < lowSplit) {
+        alert("Check the split guess range. High must be >= low and both must be >= 1.");
+        return;
+      }
+
+      const estimates = rows.map((row) => row.estimate);
+      const sumDistribution = buildSumDistribution(estimates, totalFeatures);
+      const p50 = exactPercentile(0.5, sumDistribution, lowSplit, highSplit);
+      const p85 = exactPercentile(0.85, sumDistribution, lowSplit, highSplit);
+      const p95 = exactPercentile(0.95, sumDistribution, lowSplit, highSplit);
+
+      result50.textContent = String(p50);
+      result85.textContent = String(p85);
+      result95.textContent = String(p95);
+      sampleTag.textContent = `Samples: ${estimates.length}`;
+      forecastSummary.textContent = `The result was calculated for ${totalFeatures} epics.`;
+
+      forecastResultsBox.classList.remove("hidden");
+    }
+
+    function openForecastInput() {
+      showOnly("forecast");
+      screens.forecastInput.classList.remove("hidden");
+      screens.forecastResult.classList.add("hidden");
+      forecastResultsBox.classList.add("hidden");
+    }
+
+    function openForecastResult() {
+      const rows = getForecastRows();
+      if (!rows || !rows.length) {
+        alert("Enter valid story counts for at least one epic first.");
+        return;
+      }
+
+      screens.forecastInput.classList.add("hidden");
+      screens.forecastResult.classList.remove("hidden");
+    }
+
+    function randomIntInclusive(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function formatDate(date) {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = String(date.getFullYear());
+      return `${day}/${month}/${year}`;
+    }
+
+    function formatDateForInput(date) {
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const year = String(date.getFullYear());
+      return `${year}-${month}-${day}`;
+    }
+
+    function percentileInc(sortedValues, probability) {
+      const position = (sortedValues.length - 1) * probability;
+      const lowerIndex = Math.floor(position);
+      const upperIndex = Math.ceil(position);
+      const lower = sortedValues[lowerIndex];
+      const upper = sortedValues[upperIndex];
+      if (lowerIndex === upperIndex) return lower;
+      return lower + ((upper - lower) * (position - lowerIndex));
+    }
+
+    function runThroughputCalculation() {
+      const startDate = tpStartDate.value ? new Date(`${tpStartDate.value}T00:00:00`) : null;
+      const storyLow = Number(tpStoryLow.value);
+      const storyHigh = Number(tpStoryHigh.value);
+      const throughputLow = Number(tpThroughputLow.value);
+      const throughputHigh = Number(tpThroughputHigh.value);
+
+      if (!startDate || Number.isNaN(startDate.getTime())) {
+        alert("Enter a valid start date.");
+        return;
+      }
+      if (!Number.isFinite(storyLow) || !Number.isFinite(storyHigh) || storyLow < 0 || storyHigh < storyLow) {
+        alert("Check the remaining stories range.");
+        return;
+      }
+      if (!Number.isFinite(throughputLow) || !Number.isFinite(throughputHigh) || throughputLow < 1 || throughputHigh < throughputLow) {
+        alert("Check the throughput range.");
+        return;
+      }
+
+      const trials = 500;
+      const weeksResults = [];
+      for (let trial = 0; trial < trials; trial += 1) {
+        let totalStories = randomIntInclusive(Math.round(storyLow), Math.round(storyHigh));
+
+        let weeksToZero = 0;
+        let remaining = totalStories;
+        while (remaining > 0 && weeksToZero < 260) {
+          const throughput = randomIntInclusive(Math.round(throughputLow), Math.round(throughputHigh));
+          remaining = Math.max(0, remaining - throughput);
+          weeksToZero += 1;
+        }
+        weeksResults.push(weeksToZero);
+      }
+
+      weeksResults.sort((a, b) => a - b);
+      const likelihoods = [1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5];
+      const results = likelihoods.map((likelihood) => {
+        const weeks = Math.round(percentileInc(weeksResults, likelihood));
+        return {
+          likelihood,
+          weeks,
+          date: formatDate(addDays(startDate, weeks * 7))
+        };
+      });
+
+      const p50 = results.find((item) => item.likelihood === 0.5);
+      const p85 = results.find((item) => item.likelihood === 0.85);
+      const p95 = results.find((item) => item.likelihood === 0.95);
+
+      tpP50Weeks.textContent = `${p50.weeks} weeks`;
+      tpP50Date.textContent = p50.date;
+      tpP85Weeks.textContent = `${p85.weeks} weeks`;
+      tpP85Date.textContent = p85.date;
+      tpP95Weeks.textContent = `${p95.weeks} weeks`;
+      tpP95Date.textContent = p95.date;
+
+      tpResultsTable.innerHTML = "";
+      results.forEach((item) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${Math.round(item.likelihood * 100)}%</td>
+          <td>${item.weeks}</td>
+          <td>${item.date}</td>
+        `;
+        tpResultsTable.appendChild(tr);
+      });
+
+      throughputResultsBox.classList.remove("hidden");
+    }
+
+    document.querySelectorAll("[data-open]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = button.dataset.open;
+        if (target === "quiz1") openQuiz();
+        if (target === "forecast2") openForecastInput();
+        if (target === "forecast3") openThroughput();
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (!answered) return;
+      if (current === questions.length - 1) {
+        showSummary();
+        return;
+      }
+      current += 1;
+      renderQuestion();
+    });
+
+    restartBtn.addEventListener("click", resetQuiz);
+    finishQuizBtn.addEventListener("click", backToHome);
+    goToForecastBtn.addEventListener("click", openForecastResult);
+    backToForecastInputBtn.addEventListener("click", () => {
+      screens.forecastResult.classList.add("hidden");
+      screens.forecastInput.classList.remove("hidden");
+    });
+    runForecastBtn.addEventListener("click", runForecastCalculation);
+    recalculateBtn.addEventListener("click", runForecastCalculation);
+    finishForecastBtn.addEventListener("click", backToHome);
+    runThroughputBtn.addEventListener("click", runThroughputCalculation);
+    recalculateThroughputBtn.addEventListener("click", runThroughputCalculation);
+    finishThroughputBtn.addEventListener("click", backToHome);
+
+    renderForecastRows(forecastSeedRows);
+    tpStartDate.value = formatDateForInput(new Date());
+    showOnly("home");
+  </script>
+</body>
+</html>
